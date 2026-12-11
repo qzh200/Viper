@@ -100,7 +100,7 @@
 ### 方式 A：免安装发行包使用（推荐）
 
 1. 前往 GitHub Releases 页面下载最新版本：  
-   👉 [**下载 Viper 最新发布包**](https://github.com/qzh200/Viper/releases/latest) （例如：[`Viper-v1.0.0-windows-x64.zip`](https://github.com/qzh200/Viper/releases/download/v1.0.0/Viper-v1.0.0-windows-x64.zip)）；
+   👉 [**下载 Viper 最新发布包**](https://github.com/qzh200/Viper/releases/latest) （例如：[`Viper-v1.0.1-windows-x64.zip`](https://github.com/qzh200/Viper/releases/download/v1.0.1/Viper-v1.0.1-windows-x64.zip)）；
 2. 解压到任意目录（例如 `D:\Tools\Viper`）；
 3. **首次使用前注册底层服务**：
    - 右键以管理员身份运行 `安装原厂核心服务 (右键管理员运行).bat`；
