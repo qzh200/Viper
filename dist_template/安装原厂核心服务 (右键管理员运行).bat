@@ -49,6 +49,10 @@ if %errorlevel% neq 0 (
 
 echo [3/3] 正在启动原厂核心服务...
 net start AASSvc >nul 2>&1
+net start AcerLightingService >nul 2>&1
+if %errorlevel% neq 0 (
+    echo   - [提示] AcerLightingService 未能启动，键盘灯效需要它，请重启后再试。
+)
 
 echo.
 echo ===================================================

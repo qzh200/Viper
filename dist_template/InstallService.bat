@@ -49,6 +49,10 @@ if %errorlevel% neq 0 (
 
 echo [3/3] Starting hardware services...
 net start AASSvc >nul 2>&1
+net start AcerLightingService >nul 2>&1
+if %errorlevel% neq 0 (
+    echo   - [Note] AcerLightingService did not start; the keyboard lighting needs it. Reboot and retry.
+)
 
 echo.
 echo ===================================================

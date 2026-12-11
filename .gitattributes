@@ -1,2 +1,7 @@
 # 换行一律用 LF，与仓库里已有的文件一致。
 * text=auto eol=lf
+
+# 例外：cmd.exe 按字节偏移读批处理，LF-only 会让 if (...) 多行块错位，
+# 执行到半行文本并报“不是内部或外部命令”，因此批处理必须使用 CRLF。
+*.bat text eol=crlf
+*.cmd text eol=crlf
