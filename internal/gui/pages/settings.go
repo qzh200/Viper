@@ -226,7 +226,7 @@ func aboutSection(c *ui.Context) {
 			ui.Column(c).Gap(2).Children(func() {
 				ui.Row(c).Gap(8).AlignItems(ui.Baseline).Children(func() {
 					ui.Text(c, "Viper 控制中心").FontSize(14).Bold().TextColor(t.Text)
-					ui.Text(c, "v1.0.0").FontSize(11).TextColor(t.TextMuted)
+					ui.Text(c, "v1.0.1").FontSize(11).TextColor(t.TextMuted)
 				})
 				ui.Text(c, "轻量原生宏碁游戏本控制套件 · 纯 Go 自绘").FontSize(11).TextColor(t.TextMuted)
 			})
