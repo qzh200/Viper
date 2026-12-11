@@ -54,15 +54,26 @@ const lightingDeviceTypeKeyboard = 5
 func (b *Backend) LightingBrightness() (uint64, error) {
 	device, err := b.lightingDevice()
 	if err != nil {
-		return 0, err
+		data, readErr := b.lightingFrom(0)
+		if readErr != nil {
+			return 0, readErr
+		}
+		return uint64(data.Brightness), nil
 	}
 	return uint64(device.Brightness), nil
 }
 
 func (b *Backend) Backlight() (domain.BacklightState, error) {
+	brightness := 0
 	device, err := b.lightingDevice()
-	if err != nil {
-		return domain.BacklightState{}, err
+	if err == nil {
+		brightness = device.Brightness
+	} else {
+		data, readErr := b.lightingFrom(0)
+		if readErr != nil {
+			return domain.BacklightState{}, readErr
+		}
+		brightness = data.Brightness
 	}
 
 	timeout, err := b.switchStatus(agentservice.FunctionBacklightTimeout)
@@ -71,7 +82,7 @@ func (b *Backend) Backlight() (domain.BacklightState, error) {
 	}
 
 	return domain.BacklightState{
-		Brightness: device.Brightness,
+		Brightness: brightness,
 		Timeout:    timeout == 1,
 	}, nil
 }
@@ -79,7 +90,7 @@ func (b *Backend) Backlight() (domain.BacklightState, error) {
 func (b *Backend) Lighting() (domain.RGBConfig, error) {
 	device, err := b.lightingDevice()
 	if err != nil {
-		return domain.RGBConfig{}, err
+		return b.lightingFromPayload()
 	}
 
 	target := 0
@@ -199,6 +210,10 @@ func (b *Backend) SetLighting(config domain.RGBConfig) error {
 }
 
 func (b *Backend) verifyLighting(written lightingData) error {
+	if _, err := b.lightingDevice(); err != nil {
+		return b.verifyLightingFromPayload(written)
+	}
+
 	current := lightingDevice{}
 
 	read := func() (bool, error) {
@@ -235,14 +250,45 @@ func (b *Backend) verifyLighting(written lightingData) error {
 	return nil
 }
 
-func (b *Backend) SetBacklight(brightness int, timeout bool) error {
-	device, err := b.lightingDevice()
+// verifyLightingFromPayload checks the write through the LIGHTING data itself
+// when GET_CONNECTED_DEVICE is unavailable: the same channel that carried the
+// write reports the brightness and effect that were applied.
+func (b *Backend) verifyLightingFromPayload(written lightingData) error {
+	var current lightingData
+
+	read := func() (bool, error) {
+		data, err := b.lightingFrom(written.Device)
+		if err != nil {
+			return false, err
+		}
+		current = data
+		return data.Brightness == written.Brightness, nil
+	}
+
+	ok, err := poll(read)
 	if err != nil {
 		return err
 	}
+	if !ok {
+		return fmt.Errorf("machine: 灯光的亮度没有生效，设备报的是 %d，不是 %d",
+			current.Brightness, written.Brightness)
+	}
 
+	if len(written.LEDs) > 0 {
+		return nil
+	}
+
+	if effect := serviceEffect(current.Effect); effect != serviceEffect(written.Effect) {
+		return fmt.Errorf("machine: 灯效没有生效，设备跑的是 %v，不是 %v",
+			effect, serviceEffect(written.Effect))
+	}
+
+	return nil
+}
+
+func (b *Backend) SetBacklight(brightness int, timeout bool) error {
 	target := 0
-	if device.isZoneMode() {
+	if device, err := b.lightingDevice(); err == nil && device.isZoneMode() {
 		target = 1
 	}
 
@@ -312,6 +358,29 @@ func (b *Backend) ResetLighting() error {
 
 func (b *Backend) lighting() (lightingData, error) {
 	return b.lightingFrom(0)
+}
+
+// lightingFromPayload reads the lighting through the LIGHTING data itself, for
+// service builds that answer GET_CONNECTED_DEVICE with a failure. Device 0
+// carries the active mode settings even when the device list is unavailable.
+func (b *Backend) lightingFromPayload() (domain.RGBConfig, error) {
+	data, err := b.lightingFrom(0)
+	if err != nil {
+		return domain.RGBConfig{}, err
+	}
+
+	result := domain.RGBConfig{
+		Effect:         serviceEffect(data.Effect),
+		Speed:          uint64(data.Speed),
+		Direction:      uint64(data.Direction),
+		Brightness:     uint64(data.Brightness),
+		ColourReadable: true,
+		EffectReadable: true,
+	}
+	if colour, ok := parseColour(data.Color); ok {
+		result.Zones[0] = colour
+	}
+	return result, nil
 }
 
 func (b *Backend) lightingFrom(device int) (lightingData, error) {

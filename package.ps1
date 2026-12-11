@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 Write-Host ">>> [1/4] 编译全部 Viper 可执行程序..." -ForegroundColor Cyan
 & powershell -File .\build.ps1
@@ -33,6 +33,14 @@ if (Test-Path $devconPath) {
 Write-Host ">>> [4/4] 复制一键管理脚本与说明文件..." -ForegroundColor Cyan
 $templateDir = Join-Path $PSScriptRoot "dist_template"
 Copy-Item (Join-Path $templateDir "*") $distDir -Force
+
+# cmd.exe 需要 CRLF，检出或临时目录可能是 LF。先清掉所有 CR 再统一成 CRLF，
+# 避免 CRLF 输入被二次转换成空行，也修复历史遗留的 CRCRLF。
+Get-ChildItem $distDir -Filter '*.bat' -File | ForEach-Object {
+    $text = [IO.File]::ReadAllText($_.FullName)
+    $text = $text.Replace("`r", "").Replace("`n", "`r`n")
+    [IO.File]::WriteAllText($_.FullName, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
 
 $driverSize = (Get-ChildItem (Join-Path $distDir "driver") -Recurse | Measure-Object -Property Length -Sum).Sum / 1MB
 Write-Host ">>> 打包成功！发行目录: dist\Viper" -ForegroundColor Green
