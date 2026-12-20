@@ -457,7 +457,7 @@ Viper 将配置持久化在 `%APPDATA%\Viper\config.json`（通常为 `C:\Users\
 - **项目主页**：[https://github.com/qzh200/Viper](https://github.com/qzh200/Viper)
 - **作者**：[@qzh200 (跨越星轨的客)](https://github.com/qzh200)
 - **个人博客**：[blog.hoshiumi.xyz](http://blog.hoshiumi.xyz/)
-- **联系邮箱**：[192777589+qzh200@users.noreply.github.com](mailto:192777589+qzh200@users.noreply.github.com)
+- **联系邮箱**：[admin@hoshiumi.xyz](mailto:admin@hoshiumi.xyz)
 - **问题反馈**：欢迎通过 [GitHub Issues](https://github.com/qzh200/Viper/issues) 提交 Bug 或功能建议
 
 ---
@@ -470,7 +470,7 @@ Viper 将配置持久化在 `%APPDATA%\Viper\config.json`（通常为 `C:\Users\
 MIT + NO CLAUDE License (MITNC-1.0)
 SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
-Copyright (c) 2026 qzh200 <192777589+qzh200@users.noreply.github.com>
+Copyright (c) 2026 qzh200 <admin@hoshiumi.xyz>
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
